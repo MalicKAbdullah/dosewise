@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💊 DoseWise
+# 💊 DoseWise: private medication reminder and pill tracker for Android
 
 ### Never miss a dose.
 
@@ -11,6 +11,9 @@ A calm, private medication tracker that keeps your health data where it belongs 
 ![Built with Flutter](https://img.shields.io/badge/Built%20with-Flutter-027DFD?style=flat-square&logo=flutter)
 ![Privacy](https://img.shields.io/badge/Data-Offline%20%26%20Encrypted-34D399?style=flat-square)
 ![Trackers](https://img.shields.io/badge/Trackers-0-34D399?style=flat-square)
+
+[![Get it on Offlyne](https://img.shields.io/badge/Get_it_on-Offlyne-08805F?style=for-the-badge)](https://offlyne-store.vercel.app/dosewise)
+[![Download APK](https://img.shields.io/github/v/release/MalicKAbdullah/dosewise?label=Download%20APK&style=for-the-badge&color=08805F)](https://github.com/MalicKAbdullah/dosewise/releases/latest)
 
 </div>
 
