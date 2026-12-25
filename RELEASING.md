@@ -14,12 +14,28 @@ This app ships **signed APKs** to GitHub Releases automatically via the
    git push origin v1.3.0
    ```
 
-3. The workflow builds signed APKs (universal + `arm64-v8a` + `armeabi-v7a` +
-   `x86_64`) and publishes a **GitHub Release** for the tag with auto-generated
-   notes. Most phones want the `arm64-v8a` APK; grab `universal` if unsure.
+3. The workflow builds signed APKs, checks their permissions and publishes a
+   **GitHub Release** for the tag with auto-generated notes.
 
 You can also run it manually: **Actions → Release → Run workflow** (with an
 optional version label).
+
+## Release files
+
+| File | What it is for |
+| --- | --- |
+| `dosewise-<tag>-arm64-v8a.apk` | Most phones |
+| `dosewise-<tag>-armeabi-v7a.apk` | Older 32-bit phones |
+| `dosewise-<tag>-universal.apk` | Any of the above, if unsure |
+| `dosewise-<tag>-x86_64.apk` | Emulators and x86 devices |
+| `dosewise-<tag>-store.apk` | The build without the in-app updater |
+| `dosewise-<tag>-update-arm64.apk` | Downloaded by the in-app updater |
+| `dosewise-<tag>-update-arm32.apk` | Downloaded by the in-app updater |
+
+The `update` files are byte-identical copies of the two arm APKs, so that
+per-file download counts tell updates from new installs.
+`.github/scripts/verify-apk-permissions.sh` fails the build when an APK asks for
+shared storage or media access.
 
 ## Signing
 

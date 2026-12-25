@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Reminders: post notifications (API 33+), carry on after a reboot, and
          wake up exactly at a dose time. USE_EXACT_ALARM is granted at install
          and cannot be revoked; Android 12 and 12L only know the older
@@ -16,6 +17,13 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- App lock: biometric prompt (fingerprint / face unlock). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- The open_filex plugin declares these to open files in shared storage.
+         DoseWise only opens its own downloaded APK, from app-private storage,
+         which needs none of them. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
     <application
         android:label="DoseWise"
         android:name="${applicationName}"

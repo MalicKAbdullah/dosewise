@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:core_backup/core_backup.dart';
 import 'package:core_crypto/core_crypto.dart';
+import 'package:core_star/core_star.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_theme/core_theme.dart';
 import 'package:core_update/core_update.dart';
@@ -124,11 +125,24 @@ final doseBackupProducerProvider = Provider<BackupProducer>((ref) {
 
 // -- In-app update (core_update) ------------------------------------------
 
+/// The quiet request for a GitHub star (core_star).
+final starPromptProvider = Provider<StarPrompt>((ref) {
+  final prompt = StarPrompt(
+    const StarProject(
+      appName: AppInfo.name,
+      owner: AppInfo.owner,
+      repo: AppInfo.repo,
+    ),
+  );
+  ref.onDispose(prompt.dispose);
+  return prompt;
+});
+
 /// Secure-storage key for the auto-check preference.
 const String updateAutoCheckKey = 'dose_wise_update_autocheck';
 
 final updateServiceProvider = Provider<IUpdateService>(
-  (_) => GithubUpdateService(owner: 'MalicKAbdullah', repo: 'dosewise'),
+  (_) => GithubUpdateService(owner: AppInfo.owner, repo: AppInfo.repo),
 );
 
 /// Auto-check preference (persisted; on by default). Toggle in Settings.

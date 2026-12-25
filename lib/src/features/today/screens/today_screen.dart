@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core_star/core_star.dart';
 import 'package:core_theme/core_theme.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:core_update/core_update.dart';
@@ -12,6 +13,7 @@ import 'package:dose_wise/src/features/medications/models/medication.dart';
 import 'package:dose_wise/src/features/medications/widgets/medication_visuals.dart';
 import 'package:dose_wise/src/features/profiles/providers/profile_providers.dart';
 import 'package:dose_wise/src/features/reminders/widgets/reminder_issue_banners.dart';
+import 'package:dose_wise/src/features/today/providers/star_ready_provider.dart';
 import 'package:dose_wise/src/features/today/providers/today_providers.dart';
 import 'package:dose_wise/src/features/today/widgets/dose_tile.dart';
 import 'package:dose_wise/src/features/today/widgets/today_header.dart';
@@ -107,6 +109,17 @@ class _UpdateCard extends ConsumerWidget {
   }
 }
 
+/// The request for a GitHub star, which takes no space until it is due.
+class _StarCard extends ConsumerWidget {
+  const _StarCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => StarCard(
+        prompt: ref.watch(starPromptProvider),
+        ready: ref.watch(starReadyProvider),
+      );
+}
+
 /// A row on today's timeline (kept lightweight so the ListView.builder
 /// can build tiles lazily).
 sealed class _Row {
@@ -115,6 +128,10 @@ sealed class _Row {
 
 final class _GreetingRow extends _Row {
   const _GreetingRow();
+}
+
+final class _StarRow extends _Row {
+  const _StarRow();
 }
 
 final class _HeaderRow extends _Row {
@@ -200,6 +217,7 @@ final class _TodayBody extends ConsumerWidget {
 
     final rows = <_Row>[
       const _GreetingRow(),
+      const _StarRow(),
       const _HeaderRow(),
       if (lowStock.isNotEmpty) _LowStockRow(lowStock),
     ];
@@ -229,6 +247,7 @@ final class _TodayBody extends ConsumerWidget {
               padding: EdgeInsets.only(bottom: AppSpacing.md),
               child: TodayGreeting(),
             ),
+          _StarRow() => const _StarCard(),
           _HeaderRow() => const TodayHeaderCard(),
           _LowStockRow(medications: final meds) => Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
