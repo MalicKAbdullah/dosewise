@@ -37,6 +37,13 @@ final class _MedicationFormScreenState
   );
 
   Medication? _existing;
+
+  /// Fixed for the life of the form, so that it only ever writes one record.
+  late final String _id;
+
+  /// The draft as the form opened it.
+  late final Object _opened;
+  bool _writing = false;
   MedicationForm _form = MedicationForm.tablet;
   int _colorValue = MedicationColors.defaultColor;
   late DateTime _startDate;
@@ -52,7 +59,7 @@ final class _MedicationFormScreenState
   @override
   void initState() {
     super.initState();
-    _startDate = ref.read(clockProvider)();
+    _startDate = DateUtils.dateOnly(ref.read(clockProvider)());
     final id = widget.medicationId;
     if (id != null) {
       final medications =
@@ -88,7 +95,10 @@ final class _MedicationFormScreenState
         _remindersEnabled = existing.remindersEnabled;
       }
     }
-    // Attach after seeding so pre-filled values don't count as edits.
+    _id = _existing?.id ?? ref.read(uuidProvider).v4();
+    _opened = _draft();
+    // Typing changes the draft without rebuilding, and PopScope is built from
+    // the draft.
     for (final c in [
       _nameController,
       _dosageController,
@@ -96,14 +106,28 @@ final class _MedicationFormScreenState
       _stockController,
       _thresholdController,
     ]) {
-      c.addListener(_markDirty);
+      c.addListener(() => setState(() {}));
     }
   }
 
-  bool _dirty = false;
-  void _markDirty() {
-    if (!_dirty && mounted) setState(() => _dirty = true);
-  }
+  /// Everything the user can change, compared by value.
+  Object _draft() => (
+        _nameController.text,
+        _dosageController.text,
+        _notesController.text,
+        _stockController.text,
+        _thresholdController.text,
+        _form,
+        _colorValue,
+        _startDate,
+        _endDate,
+        _scheduleType,
+        _times.join(' '),
+        (_weekdays.toList()..sort()).join(' '),
+        _intervalDays,
+        _trackSupply,
+        _remindersEnabled,
+      );
 
   @override
   void dispose() {
@@ -134,66 +158,80 @@ final class _MedicationFormScreenState
     return null;
   }
 
-  Future<void> _save() async {
-    setState(() => _scheduleError = null);
-    final formValid = _formKey.currentState!.validate();
-    final schedule = _buildSchedule();
-    if (!formValid || schedule == null) return;
-
-    final medication = Medication(
-      id: _existing?.id ?? ref.read(uuidProvider).v4(),
-      // New medications belong to the profile being viewed; edits never
-      // move a medication between profiles.
-      profileId: _existing?.profileId ?? ref.read(activeProfileProvider).id,
-      name: _nameController.text.trim(),
-      dosage: _dosageController.text.trim(),
-      form: _form,
-      colorValue: _colorValue,
-      notes: _notesController.text.trim(),
-      startDate: _startDate,
-      endDate: _endDate,
-      schedule: schedule,
-      currentStock:
-          _trackSupply ? int.tryParse(_stockController.text.trim()) ?? 0 : null,
-      lowStockThreshold: int.tryParse(_thresholdController.text.trim()) ??
-          Medication.defaultLowStockThreshold,
-      remindersEnabled: _remindersEnabled,
-      archived: _existing?.archived ?? false,
-    );
-    await ref.read(appDataProvider.notifier).upsertMedication(medication);
-    _dirty = false;
-    // The first reminder is the moment the permission makes sense.
-    await ref.read(reminderIssuesProvider.notifier).askForNotifications();
-    if (mounted) await Navigator.of(context).maybePop();
+  /// Runs one write and then closes the form. A further Save or Delete does
+  /// nothing until it ends; [write] returns false to leave the form open.
+  Future<void> _writeAndClose(Future<bool> Function() write) async {
+    if (_writing) return;
+    setState(() => _writing = true);
+    var written = false;
+    try {
+      written = await write();
+    } finally {
+      if (!written && mounted) setState(() => _writing = false);
+    }
+    // pop() closes the form; maybePop() would ask PopScope, which guards edits.
+    if (written && mounted) Navigator.of(context).pop();
   }
 
-  Future<void> _delete() async {
-    final existing = _existing;
-    if (existing == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Delete ${existing.name}?'),
-        content: const Text(
-          'This removes the medication and its dose history.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+  Future<void> _save() => _writeAndClose(() async {
+        setState(() => _scheduleError = null);
+        final formValid = _formKey.currentState!.validate();
+        final schedule = _buildSchedule();
+        if (!formValid || schedule == null) return false;
+
+        final medication = Medication(
+          id: _id,
+          // New medications belong to the profile being viewed; edits never
+          // move a medication between profiles.
+          profileId: _existing?.profileId ?? ref.read(activeProfileProvider).id,
+          name: _nameController.text.trim(),
+          dosage: _dosageController.text.trim(),
+          form: _form,
+          colorValue: _colorValue,
+          notes: _notesController.text.trim(),
+          startDate: _startDate,
+          endDate: _endDate,
+          schedule: schedule,
+          currentStock: _trackSupply
+              ? int.tryParse(_stockController.text.trim()) ?? 0
+              : null,
+          lowStockThreshold: int.tryParse(_thresholdController.text.trim()) ??
+              Medication.defaultLowStockThreshold,
+          remindersEnabled: _remindersEnabled,
+          archived: _existing?.archived ?? false,
+        );
+        await ref.read(appDataProvider.notifier).upsertMedication(medication);
+        // The first reminder is the moment the permission makes sense.
+        await ref.read(reminderIssuesProvider.notifier).askForNotifications();
+        return true;
+      });
+
+  /// Offered only when editing.
+  Future<void> _delete() => _writeAndClose(() async {
+        final existing = _existing!;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text('Delete ${existing.name}?'),
+            content: const Text(
+              'This removes the medication and its dose history.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Delete'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    await ref.read(appDataProvider.notifier).deleteMedication(existing.id);
-    _dirty = false;
-    if (mounted) await Navigator.of(context).maybePop();
-  }
+        );
+        if (confirmed != true) return false;
+        await ref.read(appDataProvider.notifier).deleteMedication(existing.id);
+        return true;
+      });
 
   /// Confirms leaving with unsaved edits; pops the form on "Discard".
   Future<void> _confirmDiscard() async {
@@ -214,10 +252,7 @@ final class _MedicationFormScreenState
         ],
       ),
     );
-    if (discard == true && mounted) {
-      _dirty = false;
-      Navigator.of(context).pop();
-    }
+    if (discard == true && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _pickDate({required bool isEnd}) async {
@@ -235,9 +270,9 @@ final class _MedicationFormScreenState
   Widget build(BuildContext context) {
     final isEditing = _existing != null;
     return PopScope(
-      canPop: !_dirty,
+      canPop: !_writing && _draft() == _opened,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _confirmDiscard();
+        if (!didPop && !_writing) _confirmDiscard();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -247,7 +282,7 @@ final class _MedicationFormScreenState
               IconButton(
                 tooltip: 'Delete',
                 icon: const Icon(Icons.delete_outline),
-                onPressed: _delete,
+                onPressed: _writing ? null : _delete,
               ),
           ],
         ),
@@ -386,7 +421,10 @@ final class _MedicationFormScreenState
                   ),
                 ),
               ),
-              VaultButton(label: 'Save medication', onPressed: _save),
+              VaultButton(
+                label: 'Save medication',
+                onPressed: _writing ? null : _save,
+              ),
               const SizedBox(height: AppSpacing.xl),
             ],
           ),

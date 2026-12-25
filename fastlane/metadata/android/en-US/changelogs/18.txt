@@ -1,0 +1,4 @@
+Saving or deleting a medicine no longer asks whether to discard your changes.
+Going back now asks before dropping any change to a medicine, and tapping Save twice no longer adds it twice.
+Star on GitHub is now in Settings, and Today may ask once you have had DoseWise for two weeks.
+DoseWise no longer lists access to your photos and files among its permissions.

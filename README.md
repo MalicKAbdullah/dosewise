@@ -84,7 +84,6 @@ There are no accounts, ads, analytics or crash reporting.
 | Biometrics, fingerprint | Unlock the app | Yes |
 | Vibrate | Reminder notifications | No |
 | Install packages | Hand a downloaded update to Android's installer | Used only when you update |
-| Shared storage | Added to the app by a library that opens a downloaded update. The app never asks for it | Not requested |
 
 ## Limits
 

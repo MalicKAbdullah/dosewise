@@ -1,5 +1,6 @@
 import 'package:core_backup/core_backup.dart';
 import 'package:core_lock/core_lock.dart';
+import 'package:core_star/core_star.dart';
 import 'package:core_theme/core_theme.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:core_update/core_update.dart';
@@ -155,6 +156,10 @@ final class SettingsScreen extends ConsumerWidget {
                 const SuiteEndorsement(),
               ],
             ),
+          ),
+          const SizedBox(height: AppSpacing.smd),
+          RowGroup(
+            children: [StarTile(prompt: ref.watch(starPromptProvider))],
           ),
           const _Gap(),
           const SectionHeader(title: 'Danger zone'),
