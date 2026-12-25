@@ -1,114 +1,146 @@
 <div align="center">
 
-# 💊 DoseWise: private medication reminder and pill tracker for Android
+<img src="assets/icon/icon.png" alt="DoseWise icon" width="96">
 
-### Never miss a dose.
+# DoseWise
 
-A calm, private medication tracker that keeps your health data where it belongs — on your device.
+Medication reminders for you and the people you care for.
 
-![License](https://img.shields.io/badge/License-MIT-0D9488?style=flat-square)
-![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-0D9488?style=flat-square)
-![Built with Flutter](https://img.shields.io/badge/Built%20with-Flutter-027DFD?style=flat-square&logo=flutter)
-![Privacy](https://img.shields.io/badge/Data-Offline%20%26%20Encrypted-34D399?style=flat-square)
-![Trackers](https://img.shields.io/badge/Trackers-0-34D399?style=flat-square)
-
-[![Get it on Offlyne](https://img.shields.io/badge/Get_it_on-Offlyne-08805F?style=for-the-badge)](https://offlyne-store.vercel.app/dosewise)
-[![Download APK](https://img.shields.io/github/v/release/MalicKAbdullah/dosewise?label=Download%20APK&style=for-the-badge&color=08805F)](https://github.com/MalicKAbdullah/dosewise/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/MalicKAbdullah/dosewise)](https://github.com/MalicKAbdullah/dosewise/releases/latest)
+[![MIT licence](https://img.shields.io/github/license/MalicKAbdullah/dosewise)](LICENSE)
+[DoseWise on the Offlyne store](https://offlyne-store.vercel.app/dosewise)
 
 </div>
 
-> ### 🔒 Private by design
-> DoseWise works **completely offline**. Your medications, schedules, and adherence history are **encrypted on your device and never leave it** — no account, no servers, no analytics, no tracking. Ever.
+<table>
+  <tr>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/1-dark.webp"><img src="docs/screenshots/1-light.webp" alt="Today's schedule with a ring showing three of five doses taken and a low supply warning." width="100%"></picture></td>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/2-dark.webp"><img src="docs/screenshots/2-light.webp" alt="Adherence over 30 days with a month heatmap of taken and missed days." width="100%"></picture></td>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/3-dark.webp"><img src="docs/screenshots/3-light.webp" alt="A dose reminder notification with Take and Skip buttons." width="100%"></picture></td>
+  </tr>
+  <tr>
+    <td align="center">Today's doses</td>
+    <td align="center">What you took</td>
+    <td align="center">Take or skip</td>
+  </tr>
+</table>
 
-DoseWise helps you take the right medication at the right time, and shows you how you're doing over weeks and months — without ever asking you to trust a cloud with your health.
+DoseWise is a free, open-source medication and pill reminder for Android. It tells you when a dose is due, keeps track of what you took and warns you when you are running low. It can also look after a family member's medicines. It is a reminder app, not medical advice.
 
-## ✨ Features
+## Features
 
-**Stay on schedule**
-- Flexible schedules — fixed times on chosen weekdays, every-N-days, or as-needed
-- A clean daily timeline with a "doses taken today" progress ring
-- **Take or Skip a dose right from the notification** — no need to open the app
-- Snooze a dose when life gets in the way
+- **Schedules**: times on chosen weekdays, every few days, or as needed.
+- **Reminders**: at the time you set, even if you don't open the app for weeks. Take or skip right from the notification.
+- **Today's list**: what is taken, due, late and still to come, with a 15 minute snooze.
+- **Adherence**: 7 and 30 day rates, your streak, a month heatmap and a breakdown per medication.
+- **Supply tracking**: counts down as you take doses and warns you when stock is low.
+- **Profiles**: keep medicines for other people separate from your own.
+- **Doctor report**: export the last 30 or 90 days as a PDF made on the phone.
+- **App lock**: a password or fingerprint, with a recovery key.
+- **Encrypted backup**: save a backup protected by its own passphrase, by hand or on a schedule.
 
-**Understand your adherence**
-- Adherence rate over 7 and 30 days, plus your current streak
-- A month **heatmap** and per-medication breakdowns
-- Export a polished **doctor-visit PDF report** to share at appointments
+<table>
+  <tr>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/4-dark.webp"><img src="docs/screenshots/4-light.webp" alt="A medication's page with its schedule, remaining supply, adherence and recent doses." width="100%"></picture></td>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/5-dark.webp"><img src="docs/screenshots/5-light.webp" alt="The list of medications with dose, schedule and supply." width="100%"></picture></td>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/6-dark.webp"><img src="docs/screenshots/6-light.webp" alt="Today's doses for a second profile, Rosa." width="100%"></picture></td>
+  </tr>
+  <tr>
+    <td align="center">Supply and history</td>
+    <td align="center">Your medication list</td>
+    <td align="center">Someone you care for</td>
+  </tr>
+</table>
 
-**Made for real life**
-- **Refill tracking** with low-supply warnings so you never run out
-- **Family profiles** — manage medications for yourself and people you care for
-- Optional reminders per medication
+## Install
 
-**Peace of mind**
-- **Biometric app lock** (fingerprint / face) — prompts automatically every time the app locks, and never locks you out if the device has no biometrics set up (your data stays encrypted regardless)
-- **Encrypted backup & restore** — a passphrase-protected file you control
+1. On your phone, open the [latest release](https://github.com/MalicKAbdullah/dosewise/releases/latest).
+2. Under Assets, download the file named `dosewise-v<version>-arm64-v8a.apk`. It fits most phones made since 2017. If Android says the app is not compatible, download `dosewise-v<version>-universal.apk`.
+3. Open the downloaded file. Android says your browser is not allowed to install unknown apps. Tap Settings, allow it, go back and tap Install.
+4. Google Play Protect may warn about an app it has not seen or ask to scan it. The source for this app is in this repository if you want to check it first.
+5. Open DoseWise, add a medication with its times and allow notifications.
+6. The app tells you when a new version is out. Tap the card to download it, then confirm the install. You can switch the check off in Settings.
 
-## 🔒 Privacy & Security
+## Privacy and permissions
 
-Your health data is among the most sensitive there is, so DoseWise treats it that way:
+Medications, schedules, dose history and profiles stay on the phone in one file encrypted with AES-256-GCM. The key is kept in Android Keystore. So that reminders work before you unlock the phone after a restart, their times are kept in a separate file without medicine names, and the names are encrypted. A reminder shows the medicine name and dose, and with more than one profile the person's name, so others may see it on your lock screen. A report you share is not encrypted.
 
-- **Offline-only.** There is no network code in the app — nothing to leak.
-- **Encrypted at rest.** All data is stored in a single file encrypted with **AES-256-GCM**; the key is generated on your device and held in the platform keystore (Android Keystore / iOS Keychain).
-- **Your backups, your key.** Backups are encrypted with a separate passphrase only you know — a backup file alone reveals nothing.
-- **No accounts, no telemetry, no ads.**
+DoseWise switches off Android's own app backup and phone-to-phone transfer for its files. To keep a copy or move your data, use its encrypted backup.
 
-## 📸 Screenshots
+Network requests:
 
-| Today | Medication detail | Stats & heatmap | Backup |
-| :---: | :---: | :---: | :---: |
-| _coming soon_ | _coming soon_ | _coming soon_ | _coming soon_ |
+- If you choose a backup folder that a cloud app syncs, that app uploads the encrypted backup.
+- The app asks `api.github.com` for the latest version when it opens. You can switch this off in Settings.
+- It downloads an update from GitHub only when you tap to update.
 
-## 🚀 Getting Started
+There are no accounts, ads, analytics or crash reporting.
 
-**Prerequisites:** [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel) and Android Studio / Xcode.
+| Permission | Why | Optional |
+| --- | --- | --- |
+| Internet | Update check and download | Used only for those |
+| Notifications | Dose reminders and low supply warnings | Yes, but reminders need it |
+| Exact alarms | Show a reminder at the time you set | On Android 12 only |
+| Run at boot | Set reminders again after a restart | No |
+| Biometrics, fingerprint | Unlock the app | Yes |
+| Vibrate | Reminder notifications | No |
+| Install packages | Hand a downloaded update to Android's installer | Used only when you update |
+| Shared storage | Added to the app by a library that opens a downloaded update. The app never asks for it | Not requested |
+
+## Limits
+
+- It does not give medical advice, check doses or warn about interactions. Do not rely on it as your only safeguard for a critical medicine.
+- Some phone makers stop apps in the background to save battery, which can delay a reminder. Android also shows none while the phone is off or after you force stop the app.
+- Reminders are notifications, not ringing alarms.
+- Releases are for Android only. There is no sync between phones, so a caregiver does not see another person's phone.
+
+## Questions
+
+### Will the reminder arrive at the exact minute?
+
+It is set for the exact minute, and Android wakes the phone for it. Some phone makers still delay apps to save battery, so use an alarm clock as well for a dose where minutes matter.
+
+### Do I need an account or internet?
+
+No account. Reminders work offline. The app goes online only to check for and download updates.
+
+### Can I manage medicines for someone else?
+
+Yes. Add a profile for them. Their reminders appear on your phone.
+
+### Is DoseWise free?
+
+Yes. It is free, open source under the MIT licence, and has no ads or paid tier.
+
+### Is DoseWise a medical device?
+
+No. It is a reminder and record keeping app. Follow your doctor or pharmacist about what to take and when.
+
+## Build from source
+
+You need Flutter 3.41.3 and the Android SDK.
 
 ```sh
-# 1. Clone
 git clone https://github.com/MalicKAbdullah/dosewise.git
 cd dosewise
-
-# 2. Install dependencies (also fetches secure-suite-core)
 flutter pub get
-
-# 3. Run on a connected device or emulator
-flutter run
-```
-
-**Build a release APK:**
-
-```sh
+flutter test
 flutter build apk --release
 ```
 
-Run the checks the way CI does:
+Without `android/key.properties` the release build is signed with your debug key, so it cannot update an installed copy from GitHub.
 
-```sh
-flutter analyze
-flutter test
-```
+[How it works](docs/how-it-works.md) describes the design.
 
-## 🏬 Store builds (F-Droid / IzzyOnDroid)
+## More from Offlyne
 
-F-Droid and IzzyOnDroid deliver updates themselves, so their build is made with a
-compile-time flag:
+- [OpenLock](https://offlyne-store.vercel.app/openlock): Keeps your private apps private. Lock any app with a PIN or fingerprint, keep its notifications private and choose when it locks.
+- [Tessera](https://offlyne-store.vercel.app/tessera): Beautiful widgets for your home screen, from clocks and weather to battery and calendar, styled the way you like.
+- [Vaultly](https://offlyne-store.vercel.app/vaultly): One safe place for your passwords, passkeys, cards and two-factor codes, ready to fill in when you sign in.
+- [Aithra](https://offlyne-store.vercel.app/aithra): A private AI assistant that lives on your phone. Talk to it, ask about your photos and documents, and let it help with everyday tasks.
+- [Budgetly](https://offlyne-store.vercel.app/budgetly): A complete picture of your money: spending, budgets, accounts and what you share with friends, all in one place.
+- [Reflect](https://offlyne-store.vercel.app/reflect): A private journal for your thoughts, photos and moods over time.
+- [Ledgerly](https://offlyne-store.vercel.app/ledgerly): Helps freelancers send invoices, follow payments and see what they earn.
 
-```sh
-flutter build apk --release --dart-define=OFFLYNE_STORE=fdroid
-```
+## Licence
 
-With `OFFLYNE_STORE=fdroid` DoseWise removes the **Check for updates** row in Settings,
-the home **update banner**, and every automatic update request. Without the flag
-(the default, and what the GitHub Release APKs use) the in-app updater is on.
-Fastlane listing text and screenshots live in
-[`fastlane/metadata/android/en-US`](fastlane/metadata/android/en-US).
-
-## 🧱 Built With
-
-- **Flutter** & **Dart** — one codebase, Android & iOS
-- **Riverpod** (state) · **go_router** (navigation) · **fl_chart** (analytics)
-- [**secure-suite-core**](https://github.com/MalicKAbdullah/secure-suite-core) — shared encryption, storage & design system
-
-## 📄 License
-
-[MIT](LICENSE) © 2026 Abdullah Malik — part of the [Secure Suite](https://github.com/MalicKAbdullah/secure-suite-core).
+[MIT](LICENSE), copyright 2026 Abdullah Malik.
