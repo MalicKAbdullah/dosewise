@@ -1,31 +1,23 @@
-DoseWise helps you take the right medication at the right time and shows how you are doing over weeks and months, without asking you to trust a cloud with your health. Everything is encrypted on your device. There is no account, no server, no analytics and no ads.
+It is easy to forget if you took a pill this morning. DoseWise reminds you when a dose is due, records what you took or skipped and warns you when supply runs low. It suits people who manage their own medicines or a family member's and want the records kept on the phone. It is a reminder app, not medical advice.
 
-STAY ON SCHEDULE
-- Flexible schedules: fixed times on chosen weekdays, every N days, or as needed.
-- A clean daily timeline with a doses-taken-today progress ring.
-- Take or Skip a dose right from the notification.
-- Snooze a dose when life gets in the way.
+FEATURES
+- Schedules: times on chosen weekdays, every few days, or as needed.
+- Reminders: at the time you set, even if you don't open the app for weeks. Take or skip right from the notification.
+- Today's list: what is taken, due, late and still to come, with a 15 minute snooze.
+- Adherence: 7 and 30 day rates, your streak, a month heatmap and a breakdown per medication.
+- Supply tracking: counts down as you take doses and warns you when stock is low.
+- Profiles: keep medicines for other people separate from your own.
+- Doctor report: export the last 30 or 90 days as a PDF made on the phone.
+- App lock: a password or fingerprint, with a recovery key.
+- Encrypted backup: save a backup protected by its own passphrase, by hand or on a schedule.
 
-UNDERSTAND YOUR ADHERENCE
-- Adherence rate over 7 and 30 days, plus your current streak.
-- A month heatmap and per-medication breakdowns.
-- Export a doctor-visit PDF report to share at appointments.
+PRIVACY
+Your data stays on the phone in an encrypted file. There is no account, server, ads or analytics. This store build has no update check.
 
-MADE FOR REAL LIFE
-- Refill tracking with low-supply warnings.
-- Family profiles for yourself and people you care for.
-- Optional reminders per medication.
+LIMITS
+- It does not give medical advice, check doses or warn about interactions. Do not rely on it as your only safeguard for a critical medicine.
+- Some phone makers stop apps in the background to save battery, which can delay a reminder. Android also shows none while the phone is off or after you force stop the app.
+- Reminders are notifications, not ringing alarms.
+- Releases are for Android only. There is no sync between phones, so a caregiver does not see another person's phone.
 
-PEACE OF MIND
-- Optional biometric app lock.
-- All data is stored in one file encrypted with AES-256-GCM, with a key held in the Android keystore.
-- Encrypted backup and restore: a passphrase-protected file you control.
-
-PERMISSIONS, IN PLAIN WORDS
-- Notifications and vibration: to remind you when a dose is due.
-- Exact alarms: so Android can deliver those reminders at the time you set rather than later. It is used only for dose reminders.
-- Boot completed: so your reminders come back after the phone restarts.
-- Biometrics: only for the optional app lock.
-- DoseWise does not ask for contacts, location, camera or microphone. The store build declares no network permission.
-
-Free and open source under the MIT license.
+Free and open source under the MIT licence.
