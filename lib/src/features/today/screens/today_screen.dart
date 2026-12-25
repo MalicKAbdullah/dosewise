@@ -11,6 +11,7 @@ import 'package:dose_wise/src/core/utils/formatters.dart';
 import 'package:dose_wise/src/features/medications/models/medication.dart';
 import 'package:dose_wise/src/features/medications/widgets/medication_visuals.dart';
 import 'package:dose_wise/src/features/profiles/providers/profile_providers.dart';
+import 'package:dose_wise/src/features/reminders/widgets/reminder_issue_banners.dart';
 import 'package:dose_wise/src/features/today/providers/today_providers.dart';
 import 'package:dose_wise/src/features/today/widgets/dose_tile.dart';
 import 'package:dose_wise/src/features/today/widgets/today_header.dart';
@@ -68,6 +69,7 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
               const AppEmptyState(title: 'Could not load your data.'),
           data: (_) => const Column(
             children: [
+              ReminderIssueBanners(),
               if (!kStoreBuild) _UpdateCard(),
               Expanded(child: _TodayBody()),
             ],

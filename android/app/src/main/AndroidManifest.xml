@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Reminders: post notifications (API 33+), reschedule after reboot,
-         and fire exact alarms for dose times. -->
+    <!-- Reminders: post notifications (API 33+), carry on after a reboot, and
+         wake up exactly at a dose time. USE_EXACT_ALARM is granted at install
+         and cannot be revoked; Android 12 and 12L only know the older
+         permission, which the user can take away. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- In-app update check (GitHub release lookup) — the only network use. -->
@@ -14,7 +20,10 @@
         android:label="DoseWise"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round">
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -37,8 +46,30 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- flutter_local_notifications receivers: deliver scheduled
-             notifications and restore them after device reboot. -->
+        <!-- Moves the reminder chain on. Direct-boot aware so a phone that
+             restarted overnight reminds before anyone unlocks it. -->
+        <receiver
+            android:name=".reminders.ReminderReceiver"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".reminders.DoseActionReceiver"
+            android:exported="false" />
+        <!-- flutter_local_notifications receivers. An install updated from
+             1.12.0 or earlier holds up to a week of alarms addressed to them;
+             they keep reminding until the app's next start puts the chain in
+             charge and cancels them. -->
         <receiver
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
             android:exported="false" />

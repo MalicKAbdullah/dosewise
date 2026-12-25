@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "name": "every day, twice, times out of order",
+      "medication": {"id": "m", "startDate": "2026-01-01T00:00:00.000", "schedule": {"type": "weekly", "times": ["20:30", "08:00"], "weekdays": [1, 2, 3, 4, 5, 6, 7]}},
+      "after": "2026-03-01T08:00:00.000",
+      "until": "2026-03-03T08:00:00.000",
+      "doses": ["2026-03-01T20:30:00.000", "2026-03-02T08:00:00.000", "2026-03-02T20:30:00.000", "2026-03-03T08:00:00.000"]
+    },
+    {
+      "name": "weekdays only, across a weekend",
+      "medication": {"id": "m", "startDate": "2026-01-01T00:00:00.000", "schedule": {"type": "weekly", "times": ["09:15"], "weekdays": [1, 5]}},
+      "after": "2026-02-26T00:00:00.000",
+      "until": "2026-03-09T23:59:00.000",
+      "doses": ["2026-02-27T09:15:00.000", "2026-03-02T09:15:00.000", "2026-03-06T09:15:00.000", "2026-03-09T09:15:00.000"]
+    },
+    {
+      "name": "every third day counts from the start date, over a leap day",
+      "medication": {"id": "m", "startDate": "2028-02-25T00:00:00.000", "schedule": {"type": "interval", "times": ["07:00"], "intervalDays": 3}},
+      "after": "2028-02-25T07:00:00.000",
+      "until": "2028-03-06T00:00:00.000",
+      "doses": ["2028-02-28T07:00:00.000", "2028-03-02T07:00:00.000", "2028-03-05T07:00:00.000"]
+    },
+    {
+      "name": "starts in the future and ends on an inclusive last day",
+      "medication": {"id": "m", "startDate": "2026-05-10T00:00:00.000", "endDate": "2026-05-12T00:00:00.000", "schedule": {"type": "weekly", "times": ["23:59"], "weekdays": [1, 2, 3, 4, 5, 6, 7]}},
+      "after": "2026-04-01T00:00:00.000",
+      "until": "2026-06-01T00:00:00.000",
+      "doses": ["2026-05-10T23:59:00.000", "2026-05-11T23:59:00.000", "2026-05-12T23:59:00.000"]
+    },
+    {
+      "name": "no weekday chosen",
+      "medication": {"id": "m", "startDate": "2026-01-01T00:00:00.000", "schedule": {"type": "weekly", "times": ["08:00"], "weekdays": []}},
+      "after": "2026-03-01T00:00:00.000",
+      "until": "2026-04-01T00:00:00.000",
+      "doses": []
+    }
+  ]
+}

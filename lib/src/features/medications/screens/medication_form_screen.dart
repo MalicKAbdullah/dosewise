@@ -10,6 +10,7 @@ import 'package:dose_wise/src/features/medications/widgets/form_fields.dart';
 import 'package:dose_wise/src/features/medications/widgets/schedule_editor.dart';
 import 'package:dose_wise/src/features/medications/widgets/supply_fields.dart';
 import 'package:dose_wise/src/features/profiles/providers/profile_providers.dart';
+import 'package:dose_wise/src/features/reminders/providers/reminder_issues_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -161,6 +162,8 @@ final class _MedicationFormScreenState
     );
     await ref.read(appDataProvider.notifier).upsertMedication(medication);
     _dirty = false;
+    // The first reminder is the moment the permission makes sense.
+    await ref.read(reminderIssuesProvider.notifier).askForNotifications();
     if (mounted) await Navigator.of(context).maybePop();
   }
 

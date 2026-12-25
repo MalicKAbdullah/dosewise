@@ -89,8 +89,8 @@ void main() {
     expect(find.text('Taken'), findsOneWidget);
     expect(repo.data.records, hasLength(1));
     expect(repo.data.records.single.recordedAt, now);
-    // Reminders were rescheduled after the mutation.
-    expect(reminders.scheduled, isNotEmpty);
+    // The new plan knows the dose is done.
+    expect(reminders.plan!.acted, isNotEmpty);
   });
 
   testWidgets('skipping and undoing a dose works', (tester) async {

@@ -7,8 +7,6 @@ import 'package:dose_wise/src/features/medications/models/medication.dart';
 import 'package:dose_wise/src/features/medications/models/schedule.dart';
 import 'package:dose_wise/src/features/profiles/models/profile.dart';
 import 'package:dose_wise/src/features/profiles/providers/profile_providers.dart';
-import 'package:dose_wise/src/features/reminders/services/reminder_service.dart';
-import 'package:dose_wise/src/features/schedule/models/scheduled_dose.dart';
 import 'package:dose_wise/src/features/stats/providers/stats_providers.dart';
 import 'package:dose_wise/src/features/today/providers/today_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,20 +106,13 @@ void main() {
     // Trigger a mutation so reminders resync deterministically.
     await container.read(appDataProvider.notifier).switchProfile(amma.id);
 
-    final byMedication = <String, List<ReminderRequest>>{};
-    for (final request in reminders.scheduled) {
-      byMedication.putIfAbsent(request.medication.id, () => []).add(request);
-    }
-    // Both profiles' medications are scheduled, regardless of the active
-    // profile.
-    expect(byMedication.keys.toSet(), {'mine', 'hers'});
-
-    // With two profiles, titles carry the profile name.
-    expect(
-      byMedication['hers']!.first.title,
-      'Amma — Amlodipine 500 mg',
-    );
-    expect(byMedication['mine']!.first.title, 'Me — Metformin 500 mg');
+    // Both profiles' medications are in the plan, regardless of the active
+    // profile, and with two profiles the titles say whose dose it is.
+    final texts = reminders.plan!.texts;
+    expect(texts.keys.toSet(), {'mine', 'hers'});
+    expect(texts['hers']!.title, 'Amma — Amlodipine');
+    expect(texts['hers']!.body, '500 mg · Tablet');
+    expect(texts['mine']!.title, 'Me — Metformin');
   });
 
   test('reminder titles omit the profile with a single profile', () async {
@@ -129,35 +120,9 @@ void main() {
     await container.read(appDataProvider.notifier).deleteProfile(amma.id);
 
     expect(repo.data.profiles, hasLength(1));
-    expect(reminders.scheduled, isNotEmpty);
-    for (final request in reminders.scheduled) {
-      expect(request.title, 'Time for Metformin');
-    }
-  });
-
-  test('ReminderRequest title/body logic', () {
-    final dose = ScheduledDose(
-      medicationId: 'mine',
-      time: DateTime(2026, 7, 3, 20),
-    );
-    final medication = med('mine', Profile.defaultId, name: 'Metformin');
-
-    expect(
-      ReminderRequest(dose: dose, medication: medication).title,
-      'Time for Metformin',
-    );
-    expect(
-      ReminderRequest(dose: dose, medication: medication).body,
-      '500 mg · Tablet',
-    );
-    expect(
-      ReminderRequest(
-        dose: dose,
-        medication: medication,
-        profileName: 'Amma',
-      ).title,
-      'Amma — Metformin 500 mg',
-    );
+    final text = reminders.plan!.texts.values.single;
+    expect(text.title, 'Time for Metformin');
+    expect(text.body, '500 mg · Tablet');
   });
 
   test('marking a dose stamps the medication profile on the record', () async {

@@ -1,0 +1,4 @@
+Reminders arrive on time and keep coming even if you don't open the app.
+They carry on after a restart, an app update or a time zone change.
+DoseWise asks for notification permission when you add your first medicine, and tells you if something can delay a reminder.
+Android's automatic backup is off, and medicine names in reminders are stored encrypted.
