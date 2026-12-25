@@ -1,8 +1,12 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:core_storage/core_storage.dart';
 import 'package:dose_wise/src/core/data/i_file_store.dart';
 import 'package:dose_wise/src/core/interfaces/key_derivation.dart';
+import 'package:dose_wise/src/features/reminders/models/recorded_action.dart';
+import 'package:dose_wise/src/features/reminders/models/reminder_issue.dart';
+import 'package:dose_wise/src/features/reminders/models/reminder_plan.dart';
 import 'package:dose_wise/src/features/reminders/services/reminder_service.dart';
 
 /// In-memory [IFileStore] — no dart:io, no platform channels.
@@ -70,7 +74,8 @@ final class FakeKeyDerivation implements IKeyDerivation {
 /// Recording [ReminderService] fake — never touches the notifications
 /// plugin.
 final class FakeReminderService implements ReminderService {
-  List<ReminderRequest> scheduled = [];
+  /// The plan in force; null when reminders are off.
+  ReminderPlan? plan;
   int cancelAllCount = 0;
   bool permissionRequested = false;
 
@@ -84,14 +89,36 @@ final class FakeReminderService implements ReminderService {
   }
 
   @override
-  Future<void> scheduleAll(List<ReminderRequest> requests) async =>
-      scheduled = List.of(requests);
+  Future<void> sync(ReminderPlan next) async => plan = next;
 
   @override
   Future<void> cancelAll() async {
     cancelAllCount++;
-    scheduled = [];
+    plan = null;
   }
+
+  List<RecordedAction> recorded = [];
+  final StreamController<void> actionRecorded = StreamController.broadcast();
+
+  @override
+  Future<List<RecordedAction>> recordedActions() async => List.of(recorded);
+
+  @override
+  Future<void> acknowledge(List<RecordedAction> saved) async =>
+      recorded.removeWhere(saved.contains);
+
+  @override
+  Stream<void> get onActionRecorded => actionRecorded.stream;
+
+  Set<ReminderIssue> currentIssues = {};
+  final List<ReminderIssue> openedSettings = [];
+
+  @override
+  Future<Set<ReminderIssue>> issues() async => currentIssues;
+
+  @override
+  Future<void> openSettings(ReminderIssue issue) async =>
+      openedSettings.add(issue);
 
   int refillAlerts = 0;
 

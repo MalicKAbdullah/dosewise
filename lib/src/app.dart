@@ -5,6 +5,7 @@ import 'package:dose_wise/src/core/providers/app_data_provider.dart';
 import 'package:dose_wise/src/core/providers/app_providers.dart';
 import 'package:dose_wise/src/core/router/app_router.dart';
 import 'package:dose_wise/src/features/app_lock/providers/app_lock_providers.dart';
+import 'package:dose_wise/src/features/reminders/providers/reminder_issues_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,10 +27,13 @@ final class _DoseWiseAppState extends ConsumerState<DoseWiseApp> {
   @override
   void initState() {
     super.initState();
-    // Notification "Take"/"Skip" taps are persisted by a background
-    // isolate; pick those writes up whenever the app comes back.
+    // While the app was away a dose may have been marked from its
+    // notification, and a permission changed in system settings.
     _lifecycleListener = AppLifecycleListener(
-      onResume: () => ref.read(appDataProvider.notifier).reloadFromDisk(),
+      onResume: () {
+        ref.read(appDataProvider.notifier).reloadFromDisk();
+        ref.invalidate(reminderIssuesProvider);
+      },
     );
   }
 

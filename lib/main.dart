@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:core_lock/core_lock.dart';
 import 'package:core_storage/core_storage.dart';
@@ -9,7 +10,9 @@ import 'package:dose_wise/src/core/providers/app_providers.dart';
 import 'package:dose_wise/src/features/app_lock/providers/app_lock_providers.dart';
 import 'package:dose_wise/src/features/dose_log/models/dose_record.dart';
 import 'package:dose_wise/src/features/onboarding/onboarding_flag.dart';
+import 'package:dose_wise/src/features/reminders/services/android_reminder_service.dart';
 import 'package:dose_wise/src/features/reminders/services/local_notification_reminder_service.dart';
+import 'package:dose_wise/src/features/reminders/services/reminder_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -21,11 +24,14 @@ Future<void> main() async {
   // notification response callbacks below can reach app state.
   late final ProviderContainer container;
 
-  final reminderService = LocalNotificationReminderService(
+  final notifications = LocalNotificationReminderService(
     onResponse: (actionId, payload) => unawaited(
       _applyNotificationAction(container, actionId, payload),
     ),
   );
+  final ReminderService reminderService = Platform.isAndroid
+      ? AndroidReminderService(notifications)
+      : notifications;
   await reminderService.initialize();
 
   // Read the app-lock and onboarding flags before the first frame so the
@@ -59,7 +65,7 @@ Future<void> main() async {
 
   // If a notification action tap launched the app (rather than being
   // handled in the background isolate), apply it now.
-  final launch = await reminderService.launchResponse();
+  final launch = await notifications.launchResponse();
   if (launch != null) {
     unawaited(_applyNotificationAction(container, launch.$1, launch.$2));
   }

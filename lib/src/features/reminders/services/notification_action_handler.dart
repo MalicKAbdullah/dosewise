@@ -58,8 +58,7 @@ final class NotificationActionHandler {
   /// (plain body tap, malformed payload, or unknown medication).
   ///
   /// Mirrors the in-app Take/Skip semantics: one record per dose
-  /// occurrence (a repeat tap replaces the previous record) and a taken
-  /// dose consumes one unit of tracked stock.
+  /// occurrence, and one unit of tracked stock per taken dose.
   Future<DoseOutcome?> handle({
     required String? actionId,
     required String? payload,
@@ -73,27 +72,43 @@ final class NotificationActionHandler {
 
     final dose = decodePayload(payload);
     if (dose == null) return null;
+    return record(dose, outcome, at: _clock());
+  }
 
+  /// Writes [outcome] for [dose], tapped at [at]. Repeating it changes
+  /// nothing, so a tap that is delivered twice counts once. Null when the
+  /// medication no longer exists.
+  Future<DoseOutcome?> record(
+    ScheduledDose dose,
+    DoseOutcome outcome, {
+    required DateTime at,
+  }) async {
     Medication? medication;
     for (final m in _repository.data.medications) {
       if (m.id == dose.medicationId) medication = m;
     }
     if (medication == null) return null;
 
-    final now = _clock();
-    final update = outcome == DoseOutcome.taken
-        ? _refillService.consumeDose(medication)?.copyWith(updatedAt: now)
-        : null;
+    DoseOutcome? before;
+    for (final r in _repository.data.records) {
+      if (r.doseKey == dose.key) before = r.outcome;
+    }
+    if (before == outcome) return outcome;
+    final update = switch ((before, outcome)) {
+      (_, DoseOutcome.taken) => _refillService.consumeDose(medication),
+      (DoseOutcome.taken, _) => _refillService.returnDose(medication),
+      _ => null,
+    };
     await _repository.saveRecord(
       DoseRecord(
         id: _idGenerator(),
         medicationId: dose.medicationId,
         scheduledTime: dose.time,
         outcome: outcome,
-        recordedAt: now,
+        recordedAt: at,
         profileId: medication.profileId,
       ),
-      medicationUpdate: update,
+      medicationUpdate: update?.copyWith(updatedAt: at),
     );
     return outcome;
   }

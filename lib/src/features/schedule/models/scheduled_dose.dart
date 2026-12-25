@@ -3,6 +3,15 @@
 final class ScheduledDose implements Comparable<ScheduledDose> {
   const ScheduledDose({required this.medicationId, required this.time});
 
+  /// The inverse of [key].
+  factory ScheduledDose.parseKey(String key) {
+    final split = key.lastIndexOf('|');
+    return ScheduledDose(
+      medicationId: key.substring(0, split),
+      time: DateTime.parse(key.substring(split + 1)),
+    );
+  }
+
   final String medicationId;
   final DateTime time;
 
