@@ -14,14 +14,9 @@ Medication reminders for you and the people you care for.
 
 <table>
   <tr>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/1-dark.webp"><img src="docs/screenshots/1-light.webp" alt="Today's schedule with a ring showing three of five doses taken and a low supply warning." width="100%"></picture></td>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/2-dark.webp"><img src="docs/screenshots/2-light.webp" alt="Adherence over 30 days with a month heatmap of taken and missed days." width="100%"></picture></td>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/3-dark.webp"><img src="docs/screenshots/3-light.webp" alt="A dose reminder notification with Take and Skip buttons." width="100%"></picture></td>
-  </tr>
-  <tr>
-    <td align="center">Today's doses</td>
-    <td align="center">What you took</td>
-    <td align="center">Take or skip</td>
+    <td width="33%"><img src="docs/pictures/1.webp" alt="DoseWise: Know what to take today" width="100%"></td>
+    <td width="33%"><img src="docs/pictures/2.webp" alt="DoseWise: Take or skip from the reminder" width="100%"></td>
+    <td width="33%"><img src="docs/pictures/3.webp" alt="DoseWise: See when you need a refill" width="100%"></td>
   </tr>
 </table>
 
@@ -41,14 +36,9 @@ DoseWise is a free, open-source medication and pill reminder for Android. It tel
 
 <table>
   <tr>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/4-dark.webp"><img src="docs/screenshots/4-light.webp" alt="A medication's page with its schedule, remaining supply, adherence and recent doses." width="100%"></picture></td>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/5-dark.webp"><img src="docs/screenshots/5-light.webp" alt="The list of medications with dose, schedule and supply." width="100%"></picture></td>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/6-dark.webp"><img src="docs/screenshots/6-light.webp" alt="Today's doses for a second profile, Rosa." width="100%"></picture></td>
-  </tr>
-  <tr>
-    <td align="center">Supply and history</td>
-    <td align="center">Your medication list</td>
-    <td align="center">Someone you care for</td>
+    <td width="33%"><img src="docs/pictures/4.webp" alt="DoseWise: Look back at what you took" width="100%"></td>
+    <td width="33%"><img src="docs/pictures/5.webp" alt="DoseWise: Look after family too" width="100%"></td>
+    <td width="33%"><img src="docs/pictures/6.webp" alt="DoseWise: All your medicines in one list" width="100%"></td>
   </tr>
 </table>
 
