@@ -1,3 +1,4 @@
+import 'package:dose_wise/src/core/utils/calendar_days.dart';
 import 'package:dose_wise/src/features/medications/models/schedule.dart';
 import 'package:intl/intl.dart';
 
@@ -11,9 +12,7 @@ String formatDoseTime(DoseTime time) =>
 /// "Mon, Jun 29" or "Today" / "Yesterday" relative to [now].
 String formatDay(DateTime day, {DateTime? now}) {
   if (now != null) {
-    final today = DateTime(now.year, now.month, now.day);
-    final target = DateTime(day.year, day.month, day.day);
-    final diff = today.difference(target).inDays;
+    final diff = calendarDaysBetween(day, now);
     if (diff == 0) return 'Today';
     if (diff == 1) return 'Yesterday';
   }

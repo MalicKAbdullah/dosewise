@@ -45,150 +45,161 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
 
   /// Saves a medication, stamping [Medication.updatedAt] so backup merges
   /// can pick the newer version of a medication edited on two devices.
-  Future<void> upsertMedication(Medication medication) => _mutate(
-        (repo) => repo.upsertMedication(
-          medication.copyWith(updatedAt: ref.read(clockProvider)()),
-        ),
-      );
+  ///
+  /// An editor passes the medication as it [opened] it. Stock it left
+  /// untouched stays as it is now: doses are taken from notifications while
+  /// the editor is open.
+  Future<void> upsertMedication(Medication medication, {Medication? opened}) =>
+      _mutate((repo, data) {
+        final current = _medicationIn(data, medication.id);
+        final untouched = current != null &&
+            opened != null &&
+            medication.currentStock == opened.currentStock;
+        return repo.upsertMedication(
+          _stamped(
+            untouched
+                ? medication.copyWith(currentStock: current.currentStock)
+                : medication,
+          ),
+        );
+      });
 
   Future<void> deleteMedication(String medicationId) =>
-      _mutate((repo) => repo.deleteMedication(medicationId));
+      _mutate((repo, _) => repo.deleteMedication(medicationId));
 
   /// Archives or restores a medication. Archived medications keep their
   /// history but stop producing doses and reminders.
-  Future<void> setArchived(String medicationId, bool archived) async {
-    final medication = _medicationById(medicationId);
-    if (medication == null) return;
-    await upsertMedication(medication.copyWith(archived: archived));
-  }
+  Future<void> setArchived(String medicationId, bool archived) =>
+      _mutate((repo, data) async {
+        final medication = _medicationIn(data, medicationId);
+        if (medication == null) return data;
+        return repo.upsertMedication(
+          _stamped(medication.copyWith(archived: archived)),
+        );
+      });
 
   /// Marks a scheduled dose taken or skipped, recording the actual time.
   /// Taking a dose consumes one unit of tracked stock.
   Future<void> markDose(ScheduledDose dose, DoseOutcome outcome) {
-    final medication = _medicationById(dose.medicationId);
-    final record = DoseRecord(
-      id: ref.read(uuidProvider).v4(),
-      medicationId: dose.medicationId,
-      scheduledTime: dose.time,
-      outcome: outcome,
-      recordedAt: ref.read(clockProvider)(),
-      profileId: medication?.profileId ?? Profile.defaultId,
-    );
-    final update = outcome == DoseOutcome.taken && medication != null
-        ? ref.read(refillServiceProvider).consumeDose(medication)
-        : null;
-    return _mutate(
-      (repo) => repo.saveRecord(
-        record,
-        medicationUpdate: _stamped(update),
-      ),
-    );
+    final at = ref.read(clockProvider)();
+    return _mutate((repo, _) async {
+      await _actionHandler().record(dose, outcome, at: at);
+      return repo.data;
+    });
   }
 
   /// Logs a dose of an as-needed medication right now.
   Future<void> logAsNeededDose(Medication medication) {
     final now = ref.read(clockProvider)();
-    final record = DoseRecord(
-      id: ref.read(uuidProvider).v4(),
-      medicationId: medication.id,
-      scheduledTime: now,
-      outcome: DoseOutcome.taken,
-      recordedAt: now,
-      profileId: medication.profileId,
-    );
-    final update = ref.read(refillServiceProvider).consumeDose(medication);
-    return _mutate(
-      (repo) => repo.saveRecord(record, medicationUpdate: _stamped(update)),
-    );
+    return _mutate((repo, data) async {
+      final current = _medicationIn(data, medication.id);
+      if (current == null) return data;
+      final update = ref.read(refillServiceProvider).consumeDose(current);
+      return repo.saveRecord(
+        DoseRecord(
+          id: ref.read(uuidProvider).v4(),
+          medicationId: current.id,
+          scheduledTime: now,
+          outcome: DoseOutcome.taken,
+          recordedAt: now,
+          profileId: current.profileId,
+        ),
+        medicationUpdate: update == null ? null : _stamped(update),
+      );
+    });
   }
 
   /// Removes the taken/skipped record for a dose (undo). Undoing a taken
   /// dose returns one unit of tracked stock.
-  Future<void> undoDose(String doseKey) {
-    final data = state.valueOrNull ?? const AppData();
-    DoseRecord? record;
-    for (final r in data.records) {
-      if (r.doseKey == doseKey) record = r;
-    }
-    Medication? update;
-    if (record != null && record.outcome == DoseOutcome.taken) {
-      final medication = _medicationById(record.medicationId);
-      if (medication != null) {
-        update = ref.read(refillServiceProvider).returnDose(medication);
-      }
-    }
-    return _mutate(
-      (repo) => repo.deleteRecord(doseKey, medicationUpdate: _stamped(update)),
-    );
-  }
+  Future<void> undoDose(String doseKey) => _mutate((repo, data) async {
+        DoseRecord? record;
+        for (final r in data.records) {
+          if (r.doseKey == doseKey) record = r;
+        }
+        if (record == null) return data;
+        final medication = _medicationIn(data, record.medicationId);
+        final update = record.outcome == DoseOutcome.taken && medication != null
+            ? ref.read(refillServiceProvider).returnDose(medication)
+            : null;
+        return repo.deleteRecord(
+          doseKey,
+          medicationUpdate: update == null ? null : _stamped(update),
+        );
+      });
 
-  Medication? _stamped(Medication? update) =>
-      update?.copyWith(updatedAt: ref.read(clockProvider)());
+  Medication _stamped(Medication medication) =>
+      medication.copyWith(updatedAt: ref.read(clockProvider)());
 
   /// Pushes a due/late dose back (default 15 minutes) — its spot on the
   /// timeline and its reminder move; adherence math is untouched.
   Future<void> snoozeDose(ScheduledDose dose) {
     final now = ref.read(clockProvider)();
-    final snoozes = ref.read(snoozeServiceProvider).snooze(
-          (state.valueOrNull ?? const AppData()).snoozes,
-          dose,
-          now,
-        );
-    return _mutate((repo) => repo.updateSnoozes(snoozes));
+    return _mutate(
+      (repo, data) => repo.updateSnoozes(
+        ref.read(snoozeServiceProvider).snooze(data.snoozes, dose, now),
+      ),
+    );
   }
 
   /// Adds [units] to a medication's stock (refill picked up).
-  Future<void> refillMedication(String medicationId, int units) async {
-    final medication = _medicationById(medicationId);
-    if (medication == null || units <= 0) return;
-    final refilled = ref.read(refillServiceProvider).refill(medication, units);
-    await upsertMedication(refilled);
-  }
+  Future<void> refillMedication(String medicationId, int units) =>
+      _mutate((repo, data) async {
+        final medication = _medicationIn(data, medicationId);
+        if (medication == null || units <= 0) return data;
+        return repo.upsertMedication(
+          _stamped(
+            ref.read(refillServiceProvider).refill(medication, units),
+          ),
+        );
+      });
 
   Future<void> setRemindersEnabled(bool enabled) async {
     if (enabled) {
       await ref.read(reminderServiceProvider).requestPermission();
     }
-    final settings = (state.valueOrNull ?? const AppData())
-        .settings
-        .copyWith(remindersEnabled: enabled);
-    await _mutate((repo) => repo.updateSettings(settings));
+    await _mutate(
+      (repo, data) => repo.updateSettings(
+        data.settings.copyWith(remindersEnabled: enabled),
+      ),
+    );
   }
 
   /// Creates a profile and switches to it.
   Future<void> addProfile(String name) async {
-    final data = state.valueOrNull ?? const AppData();
-    final profile = Profile(
-      id: ref.read(uuidProvider).v4(),
-      name: name.trim(),
-      colorValue: MedicationColors
-          .palette[data.profiles.length % MedicationColors.palette.length],
-    );
-    if (profile.name.isEmpty) return;
-    await _mutate((repo) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    await _mutate((repo, data) async {
+      final profile = Profile(
+        id: ref.read(uuidProvider).v4(),
+        name: trimmed,
+        colorValue: MedicationColors
+            .palette[data.profiles.length % MedicationColors.palette.length],
+      );
       await repo.saveProfile(profile);
       return repo.setActiveProfile(profile.id);
     });
   }
 
   Future<void> renameProfile(String profileId, String name) async {
-    final data = state.valueOrNull ?? const AppData();
-    Profile? profile;
-    for (final p in data.profiles) {
-      if (p.id == profileId) profile = p;
-    }
     final trimmed = name.trim();
-    if (profile == null || trimmed.isEmpty) return;
-    await _mutate((repo) => repo.saveProfile(profile!.copyWith(name: trimmed)));
+    if (trimmed.isEmpty) return;
+    await _mutate((repo, data) async {
+      for (final profile in data.profiles) {
+        if (profile.id == profileId) {
+          return repo.saveProfile(profile.copyWith(name: trimmed));
+        }
+      }
+      return data;
+    });
   }
 
   /// Deletes a profile and everything belonging to it (medications, dose
   /// history, snoozes). The repository refuses to delete the last one.
   Future<void> deleteProfile(String profileId) =>
-      _mutate((repo) => repo.deleteProfile(profileId));
+      _mutate((repo, _) => repo.deleteProfile(profileId));
 
   Future<void> switchProfile(String profileId) =>
-      _mutate((repo) => repo.setActiveProfile(profileId));
+      _mutate((repo, _) => repo.setActiveProfile(profileId));
 
   /// Applies a Take/Skip notification action delivered to the running app
   /// (foreground tap or launch-by-notification). Returns the persisted
@@ -219,11 +230,11 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
 
   /// Applies a decrypted backup: merge it into the current state or
   /// replace the state with it (see [BackupService.merge]).
-  Future<void> importBackup(AppData imported, {required bool merge}) async {
-    final current = state.valueOrNull ?? const AppData();
-    final next = merge ? BackupService.merge(current, imported) : imported;
-    await _mutate((repo) => repo.replaceAll(next));
-  }
+  Future<void> importBackup(AppData imported, {required bool merge}) => _mutate(
+        (repo, data) => repo.replaceAll(
+          merge ? BackupService.merge(data, imported) : imported,
+        ),
+      );
 
   /// Deletes the vault file and encryption key, then starts fresh.
   Future<void> eraseAll() async {
@@ -237,20 +248,22 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
     });
   }
 
-  Medication? _medicationById(String id) {
-    final medications = state.valueOrNull?.medications ?? const [];
-    for (final medication in medications) {
+  static Medication? _medicationIn(AppData data, String id) {
+    for (final medication in data.medications) {
       if (medication.id == id) return medication;
     }
     return null;
   }
 
+  /// The one way to write. [change] is handed the data as it is once every
+  /// earlier write is done; anything derived from the data belongs inside it,
+  /// or a write made in the meantime is lost.
   Future<void> _mutate(
-    Future<AppData> Function(DoseWiseRepository repo) action,
+    Future<AppData> Function(DoseWiseRepository repo, AppData data) change,
   ) async {
     await future; // Ensure the repository finished initializing.
     await _exclusive(() async {
-      final next = await action(_repository);
+      final next = await change(_repository, _repository.data);
       state = AsyncData(next);
       await _syncReminders(next);
     });

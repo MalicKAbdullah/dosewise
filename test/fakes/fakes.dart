@@ -10,7 +10,7 @@ import 'package:dose_wise/src/features/reminders/models/reminder_plan.dart';
 import 'package:dose_wise/src/features/reminders/services/reminder_service.dart';
 
 /// In-memory [IFileStore] — no dart:io, no platform channels.
-final class InMemoryFileStore implements IFileStore {
+class InMemoryFileStore implements IFileStore {
   Uint8List? bytes;
   int writeCount = 0;
 

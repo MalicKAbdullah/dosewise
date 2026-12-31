@@ -1,4 +1,5 @@
 import 'package:core_theme/core_theme.dart';
+import 'package:dose_wise/src/core/utils/calendar_days.dart';
 import 'package:dose_wise/src/features/reminders/models/recorded_action.dart';
 import 'package:dose_wise/src/features/reminders/models/reminder_issue.dart';
 import 'package:dose_wise/src/features/reminders/models/reminder_plan.dart';
@@ -31,7 +32,7 @@ final class LocalNotificationReminderService implements ReminderService {
   /// iOS keeps only the 64 soonest pending notifications of an app, and has
   /// no way to run the app when one fires. Each open refills them.
   static const int _iosPendingLimit = 64;
-  static const Duration _iosHorizon = Duration(days: 7);
+  static const int _iosHorizonDays = 7;
 
   static const String _darwinCategory = 'doseActions';
 
@@ -121,7 +122,7 @@ final class LocalNotificationReminderService implements ReminderService {
     );
     await _plugin.cancelAll();
     final now = _clock();
-    final upcoming = plan.between(now, now.add(_iosHorizon));
+    final upcoming = plan.between(now, addDays(now, _iosHorizonDays));
     for (final request in upcoming.take(_iosPendingLimit)) {
       await _plugin.zonedSchedule(
         request.notificationId,

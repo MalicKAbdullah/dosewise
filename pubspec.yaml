@@ -1,6 +1,6 @@
 name: dose_wise
 description: DoseWise — a private, offline medication schedule & adherence tracker.
-version: 1.13.1+18
+version: 1.13.2+19
 publish_to: none
 
 environment:
