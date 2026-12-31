@@ -119,12 +119,21 @@ final class SettingsScreen extends ConsumerWidget {
           const SectionHeader(title: 'Security'),
           AppLockSettings(controller: ref.watch(lockControllerProvider)),
           const _Gap(),
-          if (!kStoreBuild) ...[
-            const SectionHeader(title: 'Updates'),
-            const UpdateCheckTile(),
-            const _Gap(),
-          ],
-          const SectionHeader(title: 'About'),
+          const SectionHeader(
+            title: kStoreBuild ? 'About' : 'Updates and about',
+          ),
+          RowGroup(
+            children: [
+              SettingsTile(
+                icon: Icons.new_releases_outlined,
+                title: "What's new",
+                subtitle: 'Changes in each version',
+                onTap: () => openWhatsNew(context, AppInfo.whatsNewAsset),
+              ),
+              if (!kStoreBuild) const UpdateCheckTile(),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.smd),
           VaultCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,7 +226,8 @@ class _UpdateCheckTileState extends ConsumerState<UpdateCheckTile> {
   @override
   Widget build(BuildContext context) {
     final autoCheck = ref.watch(updateAutoCheckProvider).valueOrNull ?? true;
-    return RowGroup(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         SettingsTile(
           icon: Icons.system_update_alt,
@@ -236,6 +246,7 @@ class _UpdateCheckTileState extends ConsumerState<UpdateCheckTile> {
             },
           ),
         ),
+        const Divider(height: 1, indent: 68),
         SettingsTile(
           icon: Icons.refresh,
           title: 'Check now',
