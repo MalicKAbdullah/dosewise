@@ -1,3 +1,5 @@
+import 'package:dose_wise/src/core/utils/calendar_days.dart';
+
 /// When during the day a dose is due. A pure-Dart, JSON-friendly
 /// alternative to Flutter's [TimeOfDay] so the schedule engine and its
 /// tests never import Flutter.
@@ -110,10 +112,7 @@ final class Schedule {
       case ScheduleType.weekly:
         return weekdays.contains(day.weekday);
       case ScheduleType.interval:
-        // Compare via UTC dates so day counts stay exact across DST shifts.
-        final daysSinceAnchor = DateTime.utc(day.year, day.month, day.day)
-            .difference(DateTime.utc(anchor.year, anchor.month, anchor.day))
-            .inDays;
+        final daysSinceAnchor = calendarDaysBetween(anchor, day);
         return daysSinceAnchor >= 0 && daysSinceAnchor % intervalDays == 0;
       case ScheduleType.asNeeded:
         return false;

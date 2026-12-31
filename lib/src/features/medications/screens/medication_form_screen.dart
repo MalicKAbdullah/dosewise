@@ -200,7 +200,9 @@ final class _MedicationFormScreenState
           remindersEnabled: _remindersEnabled,
           archived: _existing?.archived ?? false,
         );
-        await ref.read(appDataProvider.notifier).upsertMedication(medication);
+        await ref
+            .read(appDataProvider.notifier)
+            .upsertMedication(medication, opened: _existing);
         // The first reminder is the moment the permission makes sense.
         await ref.read(reminderIssuesProvider.notifier).askForNotifications();
         return true;

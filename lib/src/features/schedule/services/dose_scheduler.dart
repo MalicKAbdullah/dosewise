@@ -61,9 +61,10 @@ final class DoseScheduler {
     return generate(
       medications: medications,
       rangeStart: start,
-      rangeEnd: start.add(
-        const Duration(hours: 23, minutes: 59, seconds: 59),
-      ),
+      // The last instant before the next midnight, by calendar date: a day is
+      // 23 or 25 hours long where clocks change.
+      rangeEnd: DateTime(day.year, day.month, day.day + 1)
+          .subtract(const Duration(microseconds: 1)),
     );
   }
 
